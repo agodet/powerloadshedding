@@ -11,21 +11,21 @@ from unittest.mock import patch
 def _ensure_package_stub():
     """Évite d'exécuter __init__.py (qui importe homeassistant) hors HA."""
     pkg_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "custom_components")
-    integ_dir = os.path.join(pkg_root, "delestage")
+    integ_dir = os.path.join(pkg_root, "powerloadshedding")
     if "custom_components" not in sys.modules:
         cc = types.ModuleType("custom_components")
         cc.__path__ = [pkg_root]
         sys.modules["custom_components"] = cc
-    if "custom_components.delestage" not in sys.modules:
-        d = types.ModuleType("custom_components.delestage")
+    if "custom_components.powerloadshedding" not in sys.modules:
+        d = types.ModuleType("custom_components.powerloadshedding")
         d.__path__ = [integ_dir]
-        sys.modules["custom_components.delestage"] = d
+        sys.modules["custom_components.powerloadshedding"] = d
 
 
 _ensure_package_stub()
 
-from custom_components.delestage.models import Status, build_loads  # noqa: E402
-from custom_components.delestage.scheduler import DelestageManager  # noqa: E402
+from custom_components.powerloadshedding.models import Status, build_loads  # noqa: E402
+from custom_components.powerloadshedding.scheduler import DelestageManager  # noqa: E402
 
 
 class FakeStateObj:
@@ -243,7 +243,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
         async def fake_sleep(sec):
             sleeps.append(sec)
 
-        with patch("custom_components.delestage.scheduler.asyncio.sleep", side_effect=fake_sleep):
+        with patch("custom_components.powerloadshedding.scheduler.asyncio.sleep", side_effect=fake_sleep):
             await mgr.async_run(now=1000.0)
 
         self.assertEqual(len(sleeps), 1)
