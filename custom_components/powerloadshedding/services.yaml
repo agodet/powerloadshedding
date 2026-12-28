@@ -1,0 +1,3 @@
+run:
+  name: Run load shedding cycle
+  description: Force an immediate evaluation of power load shedding and update sensors.
