@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configuration Délestage Chauffage",
+        "description": "Définissez les entités principales et les paramètres. Vous pourrez ensuite ajouter vos radiateurs dans « Configurer ».",
+        "data": {
+          "max_kw_entity": "Entité de puissance max (kW)",
+          "power_sum_entity": "Entité somme des puissances (W, optionnel)",
+          "activation_entity": "Interrupteur d'activation (optionnel)",
+          "interval_sec": "Intervalle de vérification (s)",
+          "hysteresis_kw": "Hystérésis avant relestage (kW)",
+          "relestage_delay_sec": "Délai de stabilisation du relestage (s)",
+          "cooldown_sec": "Cooldown par radiateur (s)",
+          "cache_state_sec": "Cache optimiste cloud (s)",
+          "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
+          "heatzy_preset_only_start": "Allumer Heatzy via preset 'comfort' uniquement",
+          "temp_gap_weight": "Poids de l'écart de température"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "L'intégration Délestage Chauffage est déjà configurée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Délestage Chauffage",
+        "description": "Choisissez l'action à effectuer.",
+        "menu_options": {
+          "settings": "Modifier les paramètres globaux",
+          "add_device": "Ajouter un équipement",
+          "edit_device": "Modifier un équipement",
+          "remove_device": "Supprimer des équipements"
+        }
+      },
+      "settings": {
+        "title": "Paramètres globaux",
+        "data": {
+          "max_kw_entity": "Entité de puissance max (kW)",
+          "power_sum_entity": "Entité somme des puissances (W, optionnel)",
+          "activation_entity": "Interrupteur d'activation (optionnel)",
+          "interval_sec": "Intervalle de vérification (s)",
+          "hysteresis_kw": "Hystérésis avant relestage (kW)",
+          "relestage_delay_sec": "Délai de stabilisation du relestage (s)",
+          "cooldown_sec": "Cooldown par radiateur (s)",
+          "cache_state_sec": "Cache optimiste cloud (s)",
+          "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
+          "heatzy_preset_only_start": "Allumer Heatzy via preset 'comfort' uniquement",
+          "temp_gap_weight": "Poids de l'écart de température"
+        }
+      },
+      "add_device": {
+        "title": "Ajouter un équipement",
+        "data": {
+          "name": "Entité",
+          "type": "Type",
+          "kw": "Puissance (kW)",
+          "priority": "Priorité (1 = la plus haute)",
+          "sensor": "Capteur de puissance (pour switch, optionnel)"
+        }
+      },
+      "edit_device": {
+        "title": "Modifier un équipement",
+        "description": "Sélectionnez l'équipement à modifier.",
+        "data": {
+          "name": "Entité"
+        }
+      },
+      "edit_device_details": {
+        "title": "Modifier {device}",
+        "data": {
+          "type": "Type",
+          "kw": "Puissance (kW)",
+          "priority": "Priorité (1 = la plus haute)",
+          "sensor": "Capteur de puissance (pour switch, optionnel)"
+        }
+      },
+      "remove_device": {
+        "title": "Supprimer des équipements",
+        "data": {
+          "devices_to_remove": "Équipements à supprimer"
+        }
+      }
+    },
+    "error": {
+      "device_exists": "Cet équipement est déjà présent dans la liste."
+    },
+    "abort": {
+      "device_not_found": "Équipement introuvable."
+    }
+  }
+}
