@@ -16,21 +16,21 @@ from .const import (
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
 )
-from .models import LoadInterface, Status, build_loads, round_kw, safe_float
+from .models import PowerLoad, Status, build_loads, round_kw, safe_float
 
 _LOGGER = logging.getLogger(__name__)
 
 
-def calculer_conso_actuelle(loads: list[LoadInterface]) -> float:
+def calculer_conso_actuelle(loads: list[PowerLoad]) -> float:
     """Somme des puissances des équipements actuellement actifs (en kW)."""
     return round_kw(sum(load.get_kw() for load in loads if load.is_actif()))
 
 
 def trouver_meilleure_combinaison_powerloadshedding(
-    candidats: list[LoadInterface],
+    candidats: list[PowerLoad],
     cible_kw: float,
     temp_gap_weight: float = DEFAULT_TEMP_GAP_WEIGHT,
-) -> list[LoadInterface]:
+) -> list[PowerLoad]:
     """
     Recherche exacte (Subset Sum avec élagage branch-and-bound) :
     optimise dans cet ordre :
@@ -61,8 +61,8 @@ def trouver_meilleure_combinaison_powerloadshedding(
         suffixe_kw[i] = round_kw(suffixe_kw[i + 1] + kws[i])
 
     meilleur_score: tuple[float, int, float] | None = None
-    meilleure_combo: list[LoadInterface] = []
-    combo_courante: list[LoadInterface] = []
+    meilleure_combo: list[PowerLoad] = []
+    combo_courante: list[PowerLoad] = []
 
     def explorer(idx: int, kw_courant: float, prio_courante: float) -> None:
         nonlocal meilleur_score, meilleure_combo
@@ -205,7 +205,7 @@ class PowerLoadSheddingManager:
                 current = time.time()
         self.dernier_appel_heatzy = current
 
-    def _apply_optimistic_cache(self, loads: list[LoadInterface], now: float) -> None:
+    def _apply_optimistic_cache(self, loads: list[PowerLoad], now: float) -> None:
         for load in loads:
             entry = self.dernier_ordre.get(load.get_name())
             if entry is None:
@@ -275,7 +275,7 @@ class PowerLoadSheddingManager:
             )
             return True
 
-    async def _async_delester(self, loads: list[LoadInterface], limite_kw: float, now: float) -> None:
+    async def _async_delester(self, loads: list[PowerLoad], limite_kw: float, now: float) -> None:
         conso = calculer_conso_actuelle(loads)
         a_delester = round_kw(conso - limite_kw)
         if a_delester <= 0:
@@ -311,7 +311,7 @@ class PowerLoadSheddingManager:
                 a_delester,
             )
 
-    async def _async_relester(self, loads: list[LoadInterface], limite_kw: float, now: float) -> None:
+    async def _async_relester(self, loads: list[PowerLoad], limite_kw: float, now: float) -> None:
         noms_existants = {rad.get_name() for rad in loads}
         restants = {
             rad.get_name(): self.radiateurs_delestes[rad.get_name()]

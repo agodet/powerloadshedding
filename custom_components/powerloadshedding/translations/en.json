@@ -32,7 +32,8 @@
           "settings": "Edit global settings",
           "add_device": "Add a device",
           "edit_device": "Edit a device",
-          "remove_device": "Remove devices"
+          "remove_device": "Remove devices",
+          "reorder_devices": "Reorder priorities"
         }
       },
       "settings": {
@@ -55,10 +56,9 @@
         "title": "Add a device",
         "data": {
           "name": "Entity",
-          "type": "Type",
           "kw": "Power (kW)",
-          "priority": "Priority (1 = highest)",
-          "sensor": "Power sensor (for switch, optional)"
+          "sensor": "Power sensor (for switch, optional)",
+          "monitor_only": "Monitor only (never shed)"
         }
       },
       "edit_device": {
@@ -71,16 +71,23 @@
       "edit_device_details": {
         "title": "Edit {device}",
         "data": {
-          "type": "Type",
           "kw": "Power (kW)",
-          "priority": "Priority (1 = highest)",
-          "sensor": "Power sensor (for switch, optional)"
+          "sensor": "Power sensor (for switch, optional)",
+          "monitor_only": "Monitor only (never shed)"
         }
       },
       "remove_device": {
         "title": "Remove devices",
         "data": {
           "devices_to_remove": "Devices to remove"
+        }
+      },
+      "reorder_devices": {
+        "title": "Reorder priorities",
+        "description": "Current order (1 = highest priority):\n{order}",
+        "data": {
+          "name": "Device to move",
+          "position": "New position (1 = highest priority)"
         }
       }
     },

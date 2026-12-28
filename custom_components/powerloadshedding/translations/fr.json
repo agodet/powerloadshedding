@@ -32,7 +32,8 @@
           "settings": "Modifier les paramètres globaux",
           "add_device": "Ajouter un équipement",
           "edit_device": "Modifier un équipement",
-          "remove_device": "Supprimer des équipements"
+          "remove_device": "Supprimer des équipements",
+          "reorder_devices": "Réordonner les priorités"
         }
       },
       "settings": {
@@ -55,10 +56,9 @@
         "title": "Ajouter un équipement",
         "data": {
           "name": "Entité",
-          "type": "Type",
           "kw": "Puissance (kW)",
-          "priority": "Priorité (1 = la plus haute)",
-          "sensor": "Capteur de puissance (pour switch, optionnel)"
+          "sensor": "Capteur de puissance (pour switch, optionnel)",
+          "monitor_only": "Surveiller uniquement (ne jamais couper)"
         }
       },
       "edit_device": {
@@ -71,16 +71,23 @@
       "edit_device_details": {
         "title": "Modifier {device}",
         "data": {
-          "type": "Type",
           "kw": "Puissance (kW)",
-          "priority": "Priorité (1 = la plus haute)",
-          "sensor": "Capteur de puissance (pour switch, optionnel)"
+          "sensor": "Capteur de puissance (pour switch, optionnel)",
+          "monitor_only": "Surveiller uniquement (ne jamais couper)"
         }
       },
       "remove_device": {
         "title": "Supprimer des équipements",
         "data": {
           "devices_to_remove": "Équipements à supprimer"
+        }
+      },
+      "reorder_devices": {
+        "title": "Réordonner les priorités",
+        "description": "Ordre actuel (1 = priorité la plus haute) :\n{order}",
+        "data": {
+          "name": "Équipement à déplacer",
+          "position": "Nouvelle position (1 = priorité la plus haute)"
         }
       }
     },

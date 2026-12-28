@@ -14,10 +14,10 @@ from .const import (
     CONF_CACHE_STATE_SEC,
     CONF_COOLDOWN_SEC,
     CONF_DEVICE_KW,
+    CONF_DEVICE_MONITOR_ONLY,
     CONF_DEVICE_NAME,
     CONF_DEVICE_PRIORITY,
     CONF_DEVICE_SENSOR,
-    CONF_DEVICE_TYPE,
     CONF_DEVICES,
     CONF_HEATZY_PRESET_ONLY_START,
     CONF_HEATZY_RATE_LIMIT_SEC,
@@ -36,14 +36,7 @@ from .const import (
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
     DOMAIN,
-    TYPE_CAR,
-    TYPE_HEATZY,
-    TYPE_MOES,
-    TYPE_SMART,
-    TYPE_TONGOU,
 )
-
-DEVICE_TYPES = [TYPE_HEATZY, TYPE_MOES, TYPE_SMART, TYPE_TONGOU, TYPE_CAR]
 
 
 def _build_settings_schema(defaults: dict[str, Any]) -> vol.Schema:
@@ -121,22 +114,9 @@ def _build_device_schema(defaults: dict[str, Any] | None = None, *, include_name
         fields[vol.Required(CONF_DEVICE_NAME)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain=["climate", "switch"])
         )
-    fields[vol.Required(CONF_DEVICE_TYPE, default=defaults.get(CONF_DEVICE_TYPE, TYPE_HEATZY))] = (
-        selector.SelectSelector(
-            selector.SelectSelectorConfig(
-                options=DEVICE_TYPES,
-                mode="dropdown",
-            )
-        )
-    )
     fields[vol.Required(CONF_DEVICE_KW, default=defaults.get(CONF_DEVICE_KW, 1.0))] = (
         selector.NumberSelector(
             selector.NumberSelectorConfig(min=0.1, max=20.0, step=0.1, mode="box", unit_of_measurement="kW")
-        )
-    )
-    fields[vol.Required(CONF_DEVICE_PRIORITY, default=defaults.get(CONF_DEVICE_PRIORITY, 2))] = (
-        selector.NumberSelector(
-            selector.NumberSelectorConfig(min=1, max=10, step=1, mode="box")
         )
     )
     sensor_default = defaults.get(CONF_DEVICE_SENSOR)
@@ -148,6 +128,9 @@ def _build_device_schema(defaults: dict[str, Any] | None = None, *, include_name
         fields[vol.Optional(CONF_DEVICE_SENSOR)] = selector.EntitySelector(
             selector.EntitySelectorConfig(domain=["sensor"])
         )
+    fields[
+        vol.Optional(CONF_DEVICE_MONITOR_ONLY, default=defaults.get(CONF_DEVICE_MONITOR_ONLY, False))
+    ] = selector.BooleanSelector()
     return vol.Schema(fields)
 
 
@@ -171,12 +154,28 @@ def _normalize_settings(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _normalize_device(name: str, raw: dict[str, Any]) -> dict[str, Any]:
+def _ordered_devices(devices: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return sorted(
+        (dict(d) for d in devices),
+        key=lambda d: int(d.get(CONF_DEVICE_PRIORITY, 9999)),
+    )
+
+
+def _reindex_priorities(devices: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    result: list[dict[str, Any]] = []
+    for idx, device in enumerate(devices, start=1):
+        updated = dict(device)
+        updated[CONF_DEVICE_PRIORITY] = idx
+        result.append(updated)
+    return result
+
+
+def _normalize_device(name: str, raw: dict[str, Any], priority: int) -> dict[str, Any]:
     device: dict[str, Any] = {
         CONF_DEVICE_NAME: name,
-        CONF_DEVICE_TYPE: raw[CONF_DEVICE_TYPE],
         CONF_DEVICE_KW: float(raw[CONF_DEVICE_KW]),
-        CONF_DEVICE_PRIORITY: int(raw[CONF_DEVICE_PRIORITY]),
+        CONF_DEVICE_PRIORITY: int(priority),
+        CONF_DEVICE_MONITOR_ONLY: bool(raw.get(CONF_DEVICE_MONITOR_ONLY, False)),
     }
     sensor = raw.get(CONF_DEVICE_SENSOR)
     if sensor:
@@ -230,6 +229,8 @@ class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
         menu_options = ["settings", "add_device"]
         if devices:
             menu_options.extend(["edit_device", "remove_device"])
+        if len(devices) > 1:
+            menu_options.append("reorder_devices")
         return self.async_show_menu(step_id="init", menu_options=menu_options)
 
     async def async_step_settings(self, user_input: dict[str, Any] | None = None):
@@ -254,9 +255,10 @@ class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
             if any(d[CONF_DEVICE_NAME] == name for d in devices):
                 errors["base"] = "device_exists"
             else:
-                devices.append(_normalize_device(name, user_input))
+                ordered = _ordered_devices(devices)
+                ordered.append(_normalize_device(name, user_input, len(ordered) + 1))
                 updated = dict(data)
-                updated[CONF_DEVICES] = devices
+                updated[CONF_DEVICES] = _reindex_priorities(ordered)
                 return self._save_options(updated)
 
         return self.async_show_form(
@@ -292,13 +294,17 @@ class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
 
         if user_input is not None:
             new_devices = [
-                _normalize_device(self._selected_device, user_input)
+                _normalize_device(
+                    self._selected_device,
+                    user_input,
+                    int(d.get(CONF_DEVICE_PRIORITY, idx)),
+                )
                 if d[CONF_DEVICE_NAME] == self._selected_device
                 else d
-                for d in devices
+                for idx, d in enumerate(devices, start=1)
             ]
             updated = dict(data)
-            updated[CONF_DEVICES] = new_devices
+            updated[CONF_DEVICES] = _reindex_priorities(_ordered_devices(new_devices))
             return self._save_options(updated)
 
         return self.async_show_form(
@@ -314,8 +320,9 @@ class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
 
         if user_input is not None:
             to_remove = set(user_input.get("devices_to_remove") or [])
+            remaining = [d for d in _ordered_devices(devices) if d[CONF_DEVICE_NAME] not in to_remove]
             updated = dict(data)
-            updated[CONF_DEVICES] = [d for d in devices if d[CONF_DEVICE_NAME] not in to_remove]
+            updated[CONF_DEVICES] = _reindex_priorities(remaining)
             return self._save_options(updated)
 
         schema = vol.Schema(
@@ -326,3 +333,39 @@ class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
             }
         )
         return self.async_show_form(step_id="remove_device", data_schema=schema)
+
+    async def async_step_reorder_devices(self, user_input: dict[str, Any] | None = None):
+        data = self._current_data()
+        ordered = _ordered_devices(list(data.get(CONF_DEVICES) or []))
+        if len(ordered) <= 1:
+            return await self.async_step_init()
+
+        if user_input is not None:
+            name = user_input[CONF_DEVICE_NAME]
+            target_idx = max(0, min(len(ordered) - 1, int(user_input["position"]) - 1))
+            device = next((d for d in ordered if d[CONF_DEVICE_NAME] == name), None)
+            if device is None:
+                return self.async_abort(reason="device_not_found")
+            ordered.remove(device)
+            ordered.insert(target_idx, device)
+            updated = dict(data)
+            updated[CONF_DEVICES] = _reindex_priorities(ordered)
+            return self._save_options(updated)
+
+        names = [d[CONF_DEVICE_NAME] for d in ordered]
+        order_text = "\n".join(f"{idx}. {name}" for idx, name in enumerate(names, start=1))
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_DEVICE_NAME): selector.SelectSelector(
+                    selector.SelectSelectorConfig(options=names, mode="dropdown")
+                ),
+                vol.Required("position", default=1): selector.NumberSelector(
+                    selector.NumberSelectorConfig(min=1, max=len(ordered), step=1, mode="box")
+                ),
+            }
+        )
+        return self.async_show_form(
+            step_id="reorder_devices",
+            data_schema=schema,
+            description_placeholders={"order": order_text},
+        )

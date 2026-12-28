@@ -118,7 +118,7 @@ class TestPowerLoadSheddingIntegration(unittest.IsolatedAsyncioTestCase):
         else:
             attrs["temperature"] = target
         self.hass.states.set(entity_id, mode, attrs)
-        return {"name": entity_id, "type": rad_type, "kw": kw, "priority": priority}
+        return {"name": entity_id, "kw": kw, "priority": priority}
 
     async def test_subset_sum_coupe_au_plus_juste(self):
         devs = [
@@ -272,6 +272,34 @@ class TestPowerLoadSheddingIntegration(unittest.IsolatedAsyncioTestCase):
         mgr = PowerLoadSheddingManager(self.hass, devs, "input_number.max_power", hysteresis_kw=0.0)
         await mgr.async_run(now=1000.0)
         self.assertEqual(list(mgr.radiateurs_delestes.keys()), ["climate.proche"])
+
+    async def test_switch_monitor_only_et_smart_preset_hold(self):
+        self.hass.states.set("switch.voiture", "on")
+        self.hass.states.set("sensor.voiture_power", "3000")
+        self.hass.states.set(
+            "climate.moes",
+            "off",
+            {"preset_modes": ["hold", "away"], "preset_mode": "away", "temperature": 19.0},
+        )
+        loads = build_loads(
+            [
+                {"name": "switch.voiture", "kw": 3.0, "priority": 1, "sensor": "sensor.voiture_power", "monitor_only": True},
+                {"name": "climate.moes", "kw": 1.5, "priority": 2},
+            ],
+            self.hass,
+        )
+        self.assertTrue(loads[0].is_actif())
+        self.assertFalse(loads[0].is_enabled())
+        self.assertFalse(await loads[0].async_stop())
+
+        self.assertTrue(await loads[1].async_start())
+        self.assertEqual(
+            self.hass.services.calls,
+            [
+                ("climate", "set_hvac_mode", {"entity_id": "climate.moes", "hvac_mode": "heat"}),
+                ("climate", "set_preset_mode", {"entity_id": "climate.moes", "preset_mode": "hold"}),
+            ],
+        )
 
 
 if __name__ == "__main__":

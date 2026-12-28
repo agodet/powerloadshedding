@@ -19,10 +19,10 @@ CONF_HEATZY_PRESET_ONLY_START = "heatzy_preset_only_start"
 CONF_TEMP_GAP_WEIGHT = "temp_gap_weight"
 
 CONF_DEVICE_NAME = "name"
-CONF_DEVICE_TYPE = "type"
 CONF_DEVICE_KW = "kw"
 CONF_DEVICE_PRIORITY = "priority"
 CONF_DEVICE_SENSOR = "sensor"
+CONF_DEVICE_MONITOR_ONLY = "monitor_only"
 
 # Valeurs par défaut
 DEFAULT_INTERVAL_SEC = 60
@@ -33,13 +33,6 @@ DEFAULT_COOLDOWN_SEC = 300
 DEFAULT_HEATZY_RATE_LIMIT_SEC = 1.5
 DEFAULT_HEATZY_PRESET_ONLY_START = False
 DEFAULT_TEMP_GAP_WEIGHT = 0.5
-
-# Types d'équipements supportés
-TYPE_MOES = "moes"
-TYPE_SMART = "smart"
-TYPE_HEATZY = "heatzy"
-TYPE_TONGOU = "tongou"
-TYPE_CAR = "car"
 
 # États Home Assistant
 STATE_UNKNOWN = "unknown"
