@@ -6,6 +6,9 @@ on:
   schedule:
     - cron: "0 0 * * 0"
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   hassfest:
     name: Hassfest
