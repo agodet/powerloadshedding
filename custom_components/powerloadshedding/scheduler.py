@@ -26,7 +26,7 @@ def calculer_conso_actuelle(loads: list[LoadInterface]) -> float:
     return round_kw(sum(load.get_kw() for load in loads if load.is_actif()))
 
 
-def trouver_meilleure_combinaison_delestage(
+def trouver_meilleure_combinaison_powerloadshedding(
     candidats: list[LoadInterface],
     cible_kw: float,
     temp_gap_weight: float = DEFAULT_TEMP_GAP_WEIGHT,
@@ -88,7 +88,7 @@ def trouver_meilleure_combinaison_delestage(
     return meilleure_combo
 
 
-class DelestageManager:
+class PowerLoadSheddingManager:
     """Orchestre le délestage, le relestage, le cache optimiste, le cooldown et la persistance."""
 
     def __init__(
@@ -292,7 +292,7 @@ class DelestageManager:
                 _LOGGER.debug("Cooldown ignoré car la puissance hors cooldown est insuffisante.")
             candidats = actifs_pilotables
 
-        combinaison = trouver_meilleure_combinaison_delestage(
+        combinaison = trouver_meilleure_combinaison_powerloadshedding(
             candidats, a_delester, temp_gap_weight=self.temp_gap_weight
         )
 

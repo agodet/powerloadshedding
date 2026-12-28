@@ -1,7 +1,7 @@
 """Constantes pour l'intégration Délestage Chauffage."""
 
-DOMAIN = "delestage"
-STORAGE_KEY = "delestage.state"
+DOMAIN = "powerloadshedding"
+STORAGE_KEY = "powerloadshedding.state"
 STORAGE_VERSION = 1
 
 # Clés de configuration YAML
@@ -24,7 +24,7 @@ CONF_DEVICE_KW = "kw"
 CONF_DEVICE_PRIORITY = "priority"
 CONF_DEVICE_SENSOR = "sensor"
 
-# Valeurs par défaut (identiques à delestage.py)
+# Valeurs par défaut
 DEFAULT_INTERVAL_SEC = 60
 DEFAULT_HYSTERESIS_KW = 0.5
 DEFAULT_RELESTAGE_DELAY_SEC = 120

@@ -40,8 +40,8 @@ from .const import (
     SIGNAL_UPDATED,
 )
 from .models import safe_float
-from .scheduler import DelestageManager
-from .storage import DelestageStorage
+from .scheduler import PowerLoadSheddingManager
+from .storage import PowerLoadSheddingStorage
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -56,8 +56,8 @@ def _get_entry_config(entry: ConfigEntry) -> dict[str, Any]:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Configure l'intégration à partir d'une entrée UI (ConfigEntry)."""
     conf = _get_entry_config(entry)
-    storage = DelestageStorage(hass)
-    manager = DelestageManager(
+    storage = PowerLoadSheddingStorage(hass)
+    manager = PowerLoadSheddingManager(
         hass,
         devices=list(conf.get(CONF_DEVICES) or []),
         max_kw_entity=conf[CONF_MAX_KW_ENTITY],
@@ -120,7 +120,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # 4. Recharge automatique quand l'utilisateur sauvegarde dans l'UI (OptionsFlow)
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
 
-    # 5. Service manuel delestage.run (enregistré une seule fois)
+    # 5. Service manuel powerloadshedding.run (enregistré une seule fois)
     if not hass.services.has_service(DOMAIN, "run"):
 
         async def _handle_run_service(_call: ServiceCall) -> None:

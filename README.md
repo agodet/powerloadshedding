@@ -9,7 +9,7 @@ Intégration personnalisée Home Assistant pour piloter le délestage et le rele
 - **Pondération par température** : sacrifie d'abord les pièces les plus proches de (ou au-dessus de) leur consigne et protège/rallume d'abord les plus froides (`target_temp_high` / `target_temp_low` pour Heatzy, `temperature` pour Moes/Smart).
 - **Protection cloud Heatzy** : évite le double appel `heat` + `comfort`, skip les appels redondants, cache optimiste entre deux synchronisations cloud, cooldown par radiateur et espacement entre requêtes (`heatzy_rate_limit_sec`).
 - **Configuration 100 % dans l'UI** : assistant d'installation (`ConfigFlow`) et menu **Configurer** (`OptionsFlow`) pour gérer les paramètres globaux et la liste des équipements.
-- **Persistance native** : état sauvegardé dans `.storage/delestage.state` via `Store` (survit aux redémarrages de Home Assistant).
+- **Persistance native** : état sauvegardé dans `.storage/powerloadshedding.state` via `Store` (survit aux redémarrages de Home Assistant).
 - **Capteurs de suivi** :
   - `Délestage État` (`ok` / `N deleste(s)` + attributs détaillés)
   - `Délestage Conso Estimée` (kW)
@@ -25,7 +25,7 @@ Intégration personnalisée Home Assistant pour piloter le délestage et le rele
 
 ### Installation manuelle
 
-1. Copiez le dossier `custom_components/delestage` dans `/config/custom_components/delestage`.
+1. Copiez le dossier `custom_components/powerloadshedding` dans `/config/custom_components/powerloadshedding`.
 2. Redémarrez Home Assistant.
 
 ## Configuration
@@ -52,11 +52,11 @@ Intégration personnalisée Home Assistant pour piloter le délestage et le rele
 
 ## Service disponible
 
-- `delestage.run` : force l'exécution immédiate d'un cycle de délestage/relestage (même si l'interrupteur d'activation est sur `off`).
+- `powerloadshedding.run` : force l'exécution immédiate d'un cycle de délestage/relestage (même si l'interrupteur d'activation est sur `off`).
 
 ## Avant publication sur GitHub
 
-Pensez à remplacer les URLs et le pseudo GitHub dans [custom_components/delestage/manifest.json](custom_components/delestage/manifest.json) :
+Pensez à remplacer les URLs et le pseudo GitHub dans [custom_components/powerloadshedding/manifest.json](custom_components/powerloadshedding/manifest.json) :
 - `documentation`
 - `issue_tracker`
 - `codeowners`

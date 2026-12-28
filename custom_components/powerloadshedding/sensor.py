@@ -13,7 +13,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, SIGNAL_UPDATED
-from .scheduler import DelestageManager
+from .scheduler import PowerLoadSheddingManager
 
 
 async def async_setup_entry(
@@ -21,20 +21,20 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    manager: DelestageManager = hass.data[DOMAIN][entry.entry_id]["manager"]
+    manager: PowerLoadSheddingManager = hass.data[DOMAIN][entry.entry_id]["manager"]
     async_add_entities(
         [
-            DelestageStatusSensor(manager, entry.entry_id),
-            DelestagePowerSensor(manager, entry.entry_id, "conso", "Délestage Conso Estimée"),
-            DelestagePowerSensor(manager, entry.entry_id, "margin", "Délestage Marge Libre"),
+            PowerLoadSheddingStatusSensor(manager, entry.entry_id),
+            PowerLoadSheddingPowerSensor(manager, entry.entry_id, "conso", "Délestage Conso Estimée"),
+            PowerLoadSheddingPowerSensor(manager, entry.entry_id, "margin", "Délestage Marge Libre"),
         ]
     )
 
 
-class _BaseDelestageSensor(SensorEntity):
+class _BasePowerLoadSheddingSensor(SensorEntity):
     _attr_should_poll = False
 
-    def __init__(self, manager: DelestageManager, entry_id: str) -> None:
+    def __init__(self, manager: PowerLoadSheddingManager, entry_id: str) -> None:
         self._manager = manager
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
@@ -53,10 +53,10 @@ class _BaseDelestageSensor(SensorEntity):
         self.async_write_ha_state()
 
 
-class DelestageStatusSensor(_BaseDelestageSensor):
+class PowerLoadSheddingStatusSensor(_BasePowerLoadSheddingSensor):
     _attr_name = "Délestage État"
 
-    def __init__(self, manager: DelestageManager, entry_id: str) -> None:
+    def __init__(self, manager: PowerLoadSheddingManager, entry_id: str) -> None:
         super().__init__(manager, entry_id)
         self._attr_unique_id = f"{entry_id}_status"
 
@@ -78,11 +78,11 @@ class DelestageStatusSensor(_BaseDelestageSensor):
         }
 
 
-class DelestagePowerSensor(_BaseDelestageSensor):
+class PowerLoadSheddingPowerSensor(_BasePowerLoadSheddingSensor):
     _attr_device_class = SensorDeviceClass.POWER
     _attr_native_unit_of_measurement = UnitOfPower.KILO_WATT
 
-    def __init__(self, manager: DelestageManager, entry_id: str, kind: str, name: str) -> None:
+    def __init__(self, manager: PowerLoadSheddingManager, entry_id: str, kind: str, name: str) -> None:
         super().__init__(manager, entry_id)
         self._kind = kind
         self._attr_name = name

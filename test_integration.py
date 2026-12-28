@@ -1,4 +1,4 @@
-"""Tests unitaires pour l'intégration personnalisée custom_components/delestage."""
+"""Tests unitaires pour l'intégration personnalisée custom_components/powerloadshedding."""
 
 import asyncio
 import os
@@ -25,7 +25,7 @@ def _ensure_package_stub():
 _ensure_package_stub()
 
 from custom_components.powerloadshedding.models import Status, build_loads  # noqa: E402
-from custom_components.powerloadshedding.scheduler import DelestageManager  # noqa: E402
+from custom_components.powerloadshedding.scheduler import PowerLoadSheddingManager  # noqa: E402
 
 
 class FakeStateObj:
@@ -88,7 +88,7 @@ class FakeStorage:
         self.save_count += 1
 
 
-class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
+class TestPowerLoadSheddingIntegration(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.hass = FakeHass()
         self.hass.states.set("input_boolean.home_activation", "on")
@@ -127,7 +127,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
             self._add_climate("climate.rad_1000_a", 1.0, 2),
             self._add_climate("climate.rad_1000_b", 1.0, 2),
         ]
-        mgr = DelestageManager(self.hass, devs, "input_number.max_power", hysteresis_kw=0.0)
+        mgr = PowerLoadSheddingManager(self.hass, devs, "input_number.max_power", hysteresis_kw=0.0)
         await mgr.async_run(now=1000.0)
         self.assertEqual(list(mgr.radiateurs_delestes.keys()), ["climate.rad_1500"])
         self.assertEqual(self.hass.states.get("climate.rad_1500").state, "off")
@@ -168,7 +168,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
                 "marge_disponible_depuis": None,
             }
         )
-        mgr = DelestageManager(
+        mgr = PowerLoadSheddingManager(
             self.hass,
             devs,
             "input_number.max_power",
@@ -211,7 +211,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
 
     async def test_cache_optimiste_en_attente_synchro_cloud(self):
         devs = [self._add_climate("climate.hz", 1.5, 2, mode="heat", action="heating")]
-        mgr = DelestageManager(
+        mgr = PowerLoadSheddingManager(
             self.hass, devs, "input_number.max_power", hysteresis_kw=0.0, cache_state_sec=90
         )
         self.hass.states.set("input_number.max_power", "0.5")
@@ -235,7 +235,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
             self._add_climate("climate.hz2", 1.0, 2),
         ]
         self.hass.states.set("input_number.max_power", "0.1")
-        mgr = DelestageManager(
+        mgr = PowerLoadSheddingManager(
             self.hass, devs, "input_number.max_power", heatzy_rate_limit_sec=1.5
         )
         sleeps = []
@@ -253,7 +253,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
         self.hass.states.set("input_boolean.home_activation", "off")
         devs = [self._add_climate("climate.hz", 2.0, 2)]
         self.hass.states.set("input_number.max_power", "1.0")
-        mgr = DelestageManager(
+        mgr = PowerLoadSheddingManager(
             self.hass,
             devs,
             "input_number.max_power",
@@ -269,7 +269,7 @@ class TestDelestageIntegration(unittest.IsolatedAsyncioTestCase):
             self._add_climate("climate.proche", 1.5, 2, target=20.0, current=19.8),
         ]
         self.hass.states.set("input_number.max_power", "1.8")
-        mgr = DelestageManager(self.hass, devs, "input_number.max_power", hysteresis_kw=0.0)
+        mgr = PowerLoadSheddingManager(self.hass, devs, "input_number.max_power", hysteresis_kw=0.0)
         await mgr.async_run(now=1000.0)
         self.assertEqual(list(mgr.radiateurs_delestes.keys()), ["climate.proche"])
 

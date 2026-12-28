@@ -7,7 +7,7 @@ from typing import Any
 from .const import STORAGE_KEY, STORAGE_VERSION
 
 
-class DelestageStorage:
+class PowerLoadSheddingStorage:
     """Enveloppe légère autour de Store de Home Assistant."""
 
     def __init__(self, hass: Any, key: str = STORAGE_KEY, version: int = STORAGE_VERSION) -> None:

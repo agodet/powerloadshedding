@@ -184,7 +184,7 @@ def _normalize_device(name: str, raw: dict[str, Any]) -> dict[str, Any]:
     return device
 
 
-class DelestageConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class PowerLoadSheddingConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Assistant de configuration initiale de l'intégration."""
 
     VERSION = 1
@@ -206,10 +206,10 @@ class DelestageConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: config_entries.ConfigEntry):
-        return DelestageOptionsFlow(config_entry)
+        return PowerLoadSheddingOptionsFlow(config_entry)
 
 
-class DelestageOptionsFlow(config_entries.OptionsFlow):
+class PowerLoadSheddingOptionsFlow(config_entries.OptionsFlow):
     """Menu UI permettant de modifier les paramètres et gérer les équipements."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
