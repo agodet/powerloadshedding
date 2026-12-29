@@ -10,9 +10,9 @@ from typing import Any
 from .const import (
     DEFAULT_CACHE_STATE_SEC,
     DEFAULT_COOLDOWN_SEC,
-    DEFAULT_HEATZY_PRESET_ONLY_START,
     DEFAULT_HEATZY_RATE_LIMIT_SEC,
     DEFAULT_HYSTERESIS_KW,
+    DEFAULT_MAX_TARGET_TEMP,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
 )
@@ -104,8 +104,8 @@ class PowerLoadSheddingManager:
         cache_state_sec: float = DEFAULT_CACHE_STATE_SEC,
         cooldown_sec: float = DEFAULT_COOLDOWN_SEC,
         heatzy_rate_limit_sec: float = DEFAULT_HEATZY_RATE_LIMIT_SEC,
-        heatzy_preset_only_start: bool = DEFAULT_HEATZY_PRESET_ONLY_START,
         temp_gap_weight: float = DEFAULT_TEMP_GAP_WEIGHT,
+        max_target_temp: float | None = DEFAULT_MAX_TARGET_TEMP,
     ) -> None:
         self.hass = hass
         self.devices = devices
@@ -118,8 +118,8 @@ class PowerLoadSheddingManager:
         self.cache_state_sec = float(cache_state_sec)
         self.cooldown_sec = float(cooldown_sec)
         self.heatzy_rate_limit_sec = float(heatzy_rate_limit_sec)
-        self.heatzy_preset_only_start = bool(heatzy_preset_only_start)
         self.temp_gap_weight = float(temp_gap_weight)
+        self.max_target_temp = float(max_target_temp) if max_target_temp is not None else None
 
         # État persistant
         self.radiateurs_delestes: dict[str, float] = {}
@@ -255,6 +255,9 @@ class PowerLoadSheddingManager:
             loads = build_loads(self.devices, self.hass)
             self._apply_optimistic_cache(loads, current)
 
+            if self.max_target_temp is not None:
+                await self._async_enforce_max_target_temp(loads, current)
+
             conso = calculer_conso_actuelle(loads)
             if conso > limite_kw:
                 self.marge_disponible_depuis = None
@@ -274,6 +277,15 @@ class PowerLoadSheddingManager:
                 ", ".join(sorted(self.radiateurs_delestes.keys())) or "aucun",
             )
             return True
+
+    async def _async_enforce_max_target_temp(self, loads: list[PowerLoad], now: float) -> None:
+        if self.max_target_temp is None:
+            return
+        for load in loads:
+            await load.async_enforce_max_target_temp(
+                self.max_target_temp,
+                rate_limit_cb=lambda: self._rate_limit_heatzy(now),
+            )
 
     async def _async_delester(self, loads: list[PowerLoad], limite_kw: float, now: float) -> None:
         conso = calculer_conso_actuelle(loads)
@@ -373,7 +385,6 @@ class PowerLoadSheddingManager:
 
         for rad in eligibles_tries:
             if await rad.async_start(
-                preset_only=self.heatzy_preset_only_start,
                 rate_limit_cb=lambda: self._rate_limit_heatzy(now),
             ):
                 attente = int(max(0, now - self.radiateurs_delestes[rad.get_name()]))

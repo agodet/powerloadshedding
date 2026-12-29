@@ -301,6 +301,36 @@ class TestPowerLoadSheddingIntegration(unittest.IsolatedAsyncioTestCase):
             ],
         )
 
+    async def test_max_target_temp_plafonne_sans_delestage(self):
+        devs = [
+            self._add_climate("climate.hz_trop_chaud", 1.5, 1, preset="comfort", target=22.0, current=19.0),
+            self._add_climate("climate.hz_ok", 1.0, 2, preset="comfort", target=19.5, current=18.0),
+            self._add_climate("climate.smart_trop_chaud", 1.0, 3, rad_type="smart", target=23.0, current=20.0),
+        ]
+        self.hass.states.set("input_number.max_power", "10.0")
+        mgr = PowerLoadSheddingManager(
+            self.hass,
+            devs,
+            "input_number.max_power",
+            max_target_temp=20.0,
+        )
+        await mgr.async_run(now=1000.0)
+        self.assertEqual(
+            self.hass.services.calls,
+            [
+                (
+                    "climate",
+                    "set_temperature",
+                    {"entity_id": "climate.hz_trop_chaud", "target_temp_high": 20.0, "target_temp_low": 17.0},
+                ),
+                (
+                    "climate",
+                    "set_temperature",
+                    {"entity_id": "climate.smart_trop_chaud", "temperature": 20.0},
+                ),
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

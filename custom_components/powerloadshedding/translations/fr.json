@@ -14,8 +14,8 @@
           "cooldown_sec": "Cooldown par radiateur (s)",
           "cache_state_sec": "Cache optimiste cloud (s)",
           "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
-          "heatzy_preset_only_start": "Allumer Heatzy via preset 'comfort' uniquement",
-          "temp_gap_weight": "Poids de l'écart de température"
+          "temp_gap_weight": "Poids de l'écart de température",
+          "max_target_temp": "Température cible maximale (°C, optionnel)"
         }
       }
     },
@@ -48,8 +48,8 @@
           "cooldown_sec": "Cooldown par radiateur (s)",
           "cache_state_sec": "Cache optimiste cloud (s)",
           "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
-          "heatzy_preset_only_start": "Allumer Heatzy via preset 'comfort' uniquement",
-          "temp_gap_weight": "Poids de l'écart de température"
+          "temp_gap_weight": "Poids de l'écart de température",
+          "max_target_temp": "Température cible maximale (°C, optionnel)"
         }
       },
       "add_device": {

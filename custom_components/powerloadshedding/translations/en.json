@@ -14,8 +14,8 @@
           "cooldown_sec": "Per-device cooldown (s)",
           "cache_state_sec": "Optimistic cloud cache (s)",
           "heatzy_rate_limit_sec": "Delay between Heatzy calls (s)",
-          "heatzy_preset_only_start": "Turn on Heatzy using 'comfort' preset only",
-          "temp_gap_weight": "Temperature gap weight"
+          "temp_gap_weight": "Temperature gap weight",
+          "max_target_temp": "Maximum target temperature (°C, optional)"
         }
       }
     },
@@ -48,8 +48,8 @@
           "cooldown_sec": "Per-device cooldown (s)",
           "cache_state_sec": "Optimistic cloud cache (s)",
           "heatzy_rate_limit_sec": "Delay between Heatzy calls (s)",
-          "heatzy_preset_only_start": "Turn on Heatzy using 'comfort' preset only",
-          "temp_gap_weight": "Temperature gap weight"
+          "temp_gap_weight": "Temperature gap weight",
+          "max_target_temp": "Maximum target temperature (°C, optional)"
         }
       },
       "add_device": {

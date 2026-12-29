@@ -19,20 +19,20 @@ from .const import (
     CONF_DEVICE_PRIORITY,
     CONF_DEVICE_SENSOR,
     CONF_DEVICES,
-    CONF_HEATZY_PRESET_ONLY_START,
     CONF_HEATZY_RATE_LIMIT_SEC,
     CONF_HYSTERESIS_KW,
     CONF_INTERVAL_SEC,
     CONF_MAX_KW_ENTITY,
+    CONF_MAX_TARGET_TEMP,
     CONF_POWER_SUM_ENTITY,
     CONF_RELESTAGE_DELAY_SEC,
     CONF_TEMP_GAP_WEIGHT,
     DEFAULT_CACHE_STATE_SEC,
     DEFAULT_COOLDOWN_SEC,
-    DEFAULT_HEATZY_PRESET_ONLY_START,
     DEFAULT_HEATZY_RATE_LIMIT_SEC,
     DEFAULT_HYSTERESIS_KW,
     DEFAULT_INTERVAL_SEC,
+    DEFAULT_MAX_TARGET_TEMP,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
     DOMAIN,
@@ -40,8 +40,8 @@ from .const import (
 
 
 def _build_settings_schema(defaults: dict[str, Any]) -> vol.Schema:
-    return vol.Schema(
-        {
+    max_temp_default = defaults.get(CONF_MAX_TARGET_TEMP, DEFAULT_MAX_TARGET_TEMP)
+    fields: dict[Any, Any] = {
             vol.Required(
                 CONF_MAX_KW_ENTITY, default=defaults.get(CONF_MAX_KW_ENTITY)
             ): selector.EntitySelector(
@@ -94,17 +94,20 @@ def _build_settings_schema(defaults: dict[str, Any]) -> vol.Schema:
                 selector.NumberSelectorConfig(min=0.0, max=10.0, step=0.1, mode="box", unit_of_measurement="s")
             ),
             vol.Required(
-                CONF_HEATZY_PRESET_ONLY_START,
-                default=defaults.get(CONF_HEATZY_PRESET_ONLY_START, DEFAULT_HEATZY_PRESET_ONLY_START),
-            ): selector.BooleanSelector(),
-            vol.Required(
                 CONF_TEMP_GAP_WEIGHT,
                 default=defaults.get(CONF_TEMP_GAP_WEIGHT, DEFAULT_TEMP_GAP_WEIGHT),
             ): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0.0, max=5.0, step=0.1, mode="box")
             ),
-        }
+    }
+    max_temp_selector = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=5.0, max=30.0, step=0.5, mode="box", unit_of_measurement="°C")
     )
+    if max_temp_default is not None:
+        fields[vol.Optional(CONF_MAX_TARGET_TEMP, default=max_temp_default)] = max_temp_selector
+    else:
+        fields[vol.Optional(CONF_MAX_TARGET_TEMP)] = max_temp_selector
+    return vol.Schema(fields)
 
 
 def _build_device_schema(defaults: dict[str, Any] | None = None, *, include_name: bool = True) -> vol.Schema:
@@ -147,10 +150,12 @@ def _normalize_settings(raw: dict[str, Any]) -> dict[str, Any]:
         CONF_HEATZY_RATE_LIMIT_SEC: float(
             raw.get(CONF_HEATZY_RATE_LIMIT_SEC, DEFAULT_HEATZY_RATE_LIMIT_SEC)
         ),
-        CONF_HEATZY_PRESET_ONLY_START: bool(
-            raw.get(CONF_HEATZY_PRESET_ONLY_START, DEFAULT_HEATZY_PRESET_ONLY_START)
-        ),
         CONF_TEMP_GAP_WEIGHT: float(raw.get(CONF_TEMP_GAP_WEIGHT, DEFAULT_TEMP_GAP_WEIGHT)),
+        CONF_MAX_TARGET_TEMP: (
+            float(raw[CONF_MAX_TARGET_TEMP])
+            if raw.get(CONF_MAX_TARGET_TEMP) is not None
+            else None
+        ),
     }
 
 

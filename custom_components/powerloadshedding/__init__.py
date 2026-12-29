@@ -20,20 +20,20 @@ from .const import (
     CONF_CACHE_STATE_SEC,
     CONF_COOLDOWN_SEC,
     CONF_DEVICES,
-    CONF_HEATZY_PRESET_ONLY_START,
     CONF_HEATZY_RATE_LIMIT_SEC,
     CONF_HYSTERESIS_KW,
     CONF_INTERVAL_SEC,
     CONF_MAX_KW_ENTITY,
+    CONF_MAX_TARGET_TEMP,
     CONF_POWER_SUM_ENTITY,
     CONF_RELESTAGE_DELAY_SEC,
     CONF_TEMP_GAP_WEIGHT,
     DEFAULT_CACHE_STATE_SEC,
     DEFAULT_COOLDOWN_SEC,
-    DEFAULT_HEATZY_PRESET_ONLY_START,
     DEFAULT_HEATZY_RATE_LIMIT_SEC,
     DEFAULT_HYSTERESIS_KW,
     DEFAULT_INTERVAL_SEC,
+    DEFAULT_MAX_TARGET_TEMP,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
     DOMAIN,
@@ -68,10 +68,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         cache_state_sec=conf.get(CONF_CACHE_STATE_SEC, DEFAULT_CACHE_STATE_SEC),
         cooldown_sec=conf.get(CONF_COOLDOWN_SEC, DEFAULT_COOLDOWN_SEC),
         heatzy_rate_limit_sec=conf.get(CONF_HEATZY_RATE_LIMIT_SEC, DEFAULT_HEATZY_RATE_LIMIT_SEC),
-        heatzy_preset_only_start=conf.get(
-            CONF_HEATZY_PRESET_ONLY_START, DEFAULT_HEATZY_PRESET_ONLY_START
-        ),
         temp_gap_weight=conf.get(CONF_TEMP_GAP_WEIGHT, DEFAULT_TEMP_GAP_WEIGHT),
+        max_target_temp=conf.get(CONF_MAX_TARGET_TEMP, DEFAULT_MAX_TARGET_TEMP),
     )
     await manager.async_load_state()
 

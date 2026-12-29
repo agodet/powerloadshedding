@@ -179,7 +179,6 @@ class PowerLoad:
     async def async_start(
         self,
         *,
-        preset_only: bool = False,
         rate_limit_cb: Callable[[], Any] | None = None,
     ) -> bool:
         if self.monitor_only:
@@ -209,39 +208,24 @@ class PowerLoad:
                 self.status = Status.ON_HEAT
                 return True
 
-            if (
-                preset_only
-                and hvac_mode == "off"
-                and target_preset == "comfort"
-                and preset_mode != "comfort"
-            ):
+            if hvac_mode != "heat":
+                if rate_limit_cb is not None:
+                    await rate_limit_cb()
+                await self.hass.services.async_call(
+                    "climate",
+                    "set_hvac_mode",
+                    {"entity_id": self.name, "hvac_mode": "heat"},
+                    blocking=True,
+                )
+            if target_preset is not None and preset_mode != target_preset:
                 if rate_limit_cb is not None:
                     await rate_limit_cb()
                 await self.hass.services.async_call(
                     "climate",
                     "set_preset_mode",
-                    {"entity_id": self.name, "preset_mode": "comfort"},
+                    {"entity_id": self.name, "preset_mode": target_preset},
                     blocking=True,
                 )
-            else:
-                if hvac_mode != "heat":
-                    if rate_limit_cb is not None:
-                        await rate_limit_cb()
-                    await self.hass.services.async_call(
-                        "climate",
-                        "set_hvac_mode",
-                        {"entity_id": self.name, "hvac_mode": "heat"},
-                        blocking=True,
-                    )
-                if target_preset is not None and preset_mode != target_preset:
-                    if rate_limit_cb is not None:
-                        await rate_limit_cb()
-                    await self.hass.services.async_call(
-                        "climate",
-                        "set_preset_mode",
-                        {"entity_id": self.name, "preset_mode": target_preset},
-                        blocking=True,
-                    )
 
             self.status = Status.ON_HEAT
             return True
@@ -282,6 +266,55 @@ class PowerLoad:
             return True
         except Exception as err:
             _LOGGER.error("Erreur lors de l'arrêt de %s : %s", self.name, err)
+            return False
+
+    async def async_enforce_max_target_temp(
+        self,
+        max_target_temp: float,
+        *,
+        rate_limit_cb: Callable[[], Any] | None = None,
+    ) -> bool:
+        """Plafonne la consigne d'une entité climate si elle dépasse max_target_temp."""
+        if self.is_switch or not self.available or self.monitor_only:
+            return False
+        if self.target_temp is None or self.target_temp <= max_target_temp:
+            return False
+
+        try:
+            state_obj = self._get_state_obj(self.name)
+            attrs = {} if state_obj is None else dict(state_obj.attributes or {})
+            preset_mode = attrs.get("preset_mode")
+            service_data: dict[str, Any] = {"entity_id": self.name}
+
+            if "target_temp_high" in attrs or "target_temp_low" in attrs:
+                if preset_mode == "comfort" and "target_temp_high" in attrs:
+                    service_data["target_temp_high"] = float(max_target_temp)
+                    if attrs.get("target_temp_low") is not None:
+                        service_data["target_temp_low"] = float(attrs["target_temp_low"])
+                elif "target_temp_low" in attrs:
+                    service_data["target_temp_low"] = float(max_target_temp)
+                    if attrs.get("target_temp_high") is not None:
+                        service_data["target_temp_high"] = float(attrs["target_temp_high"])
+            else:
+                service_data["temperature"] = float(max_target_temp)
+
+            if rate_limit_cb is not None:
+                await rate_limit_cb()
+            await self.hass.services.async_call(
+                "climate",
+                "set_temperature",
+                service_data,
+                blocking=True,
+            )
+            self.target_temp = float(max_target_temp)
+            if self.current_temp is not None:
+                self.temp_gap = round(self.target_temp - self.current_temp, 2)
+            _LOGGER.warning(
+                "  -> Plafonnement consigne de %s à %.1f°C", self.name, max_target_temp
+            )
+            return True
+        except Exception as err:
+            _LOGGER.error("Erreur lors du plafonnement de %s : %s", self.name, err)
             return False
 
 
