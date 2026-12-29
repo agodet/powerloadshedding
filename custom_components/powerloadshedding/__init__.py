@@ -25,6 +25,7 @@ from .const import (
     CONF_INTERVAL_SEC,
     CONF_MAX_KW_ENTITY,
     CONF_MAX_TARGET_TEMP,
+    CONF_MAX_TARGET_TEMP_DELAY_MIN,
     CONF_POWER_SUM_ENTITY,
     CONF_RELESTAGE_DELAY_SEC,
     CONF_TEMP_GAP_WEIGHT,
@@ -34,6 +35,7 @@ from .const import (
     DEFAULT_HYSTERESIS_KW,
     DEFAULT_INTERVAL_SEC,
     DEFAULT_MAX_TARGET_TEMP,
+    DEFAULT_MAX_TARGET_TEMP_DELAY_MIN,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
     DOMAIN,
@@ -70,6 +72,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         heatzy_rate_limit_sec=conf.get(CONF_HEATZY_RATE_LIMIT_SEC, DEFAULT_HEATZY_RATE_LIMIT_SEC),
         temp_gap_weight=conf.get(CONF_TEMP_GAP_WEIGHT, DEFAULT_TEMP_GAP_WEIGHT),
         max_target_temp=conf.get(CONF_MAX_TARGET_TEMP, DEFAULT_MAX_TARGET_TEMP),
+        max_target_temp_delay_min=conf.get(
+            CONF_MAX_TARGET_TEMP_DELAY_MIN, DEFAULT_MAX_TARGET_TEMP_DELAY_MIN
+        ),
     )
     await manager.async_load_state()
 

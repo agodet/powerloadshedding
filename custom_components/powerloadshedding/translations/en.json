@@ -15,7 +15,8 @@
           "cache_state_sec": "Optimistic cloud cache (s)",
           "heatzy_rate_limit_sec": "Delay between Heatzy calls (s)",
           "temp_gap_weight": "Temperature gap weight",
-          "max_target_temp": "Maximum target temperature (°C, optional)"
+          "max_target_temp": "Maximum target temperature (°C, optional)",
+          "max_target_temp_delay_min": "Delay before capping target temperature (min)"
         }
       }
     },
@@ -49,7 +50,8 @@
           "cache_state_sec": "Optimistic cloud cache (s)",
           "heatzy_rate_limit_sec": "Delay between Heatzy calls (s)",
           "temp_gap_weight": "Temperature gap weight",
-          "max_target_temp": "Maximum target temperature (°C, optional)"
+          "max_target_temp": "Maximum target temperature (°C, optional)",
+          "max_target_temp_delay_min": "Delay before capping target temperature (min)"
         }
       },
       "add_device": {

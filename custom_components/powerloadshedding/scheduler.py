@@ -13,6 +13,7 @@ from .const import (
     DEFAULT_HEATZY_RATE_LIMIT_SEC,
     DEFAULT_HYSTERESIS_KW,
     DEFAULT_MAX_TARGET_TEMP,
+    DEFAULT_MAX_TARGET_TEMP_DELAY_MIN,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
 )
@@ -106,6 +107,7 @@ class PowerLoadSheddingManager:
         heatzy_rate_limit_sec: float = DEFAULT_HEATZY_RATE_LIMIT_SEC,
         temp_gap_weight: float = DEFAULT_TEMP_GAP_WEIGHT,
         max_target_temp: float | None = DEFAULT_MAX_TARGET_TEMP,
+        max_target_temp_delay_min: float = DEFAULT_MAX_TARGET_TEMP_DELAY_MIN,
     ) -> None:
         self.hass = hass
         self.devices = devices
@@ -120,11 +122,13 @@ class PowerLoadSheddingManager:
         self.heatzy_rate_limit_sec = float(heatzy_rate_limit_sec)
         self.temp_gap_weight = float(temp_gap_weight)
         self.max_target_temp = float(max_target_temp) if max_target_temp is not None else None
+        self.max_target_temp_delay_min = float(max_target_temp_delay_min)
 
         # État persistant
         self.radiateurs_delestes: dict[str, float] = {}
         self.derniere_commande: dict[str, float] = {}
         self.marge_disponible_depuis: float | None = None
+        self.max_temp_depassement_depuis: dict[str, float] = {}
 
         # État éphémère (RAM uniquement)
         self.dernier_ordre: dict[str, tuple[Status, float]] = {}
@@ -143,6 +147,7 @@ class PowerLoadSheddingManager:
             tuple(sorted(self.radiateurs_delestes.items())),
             tuple(sorted(self.derniere_commande.items())),
             self.marge_disponible_depuis,
+            tuple(sorted(self.max_temp_depassement_depuis.items())),
         )
 
     async def async_load_state(self) -> None:
@@ -162,6 +167,11 @@ class PowerLoadSheddingManager:
                 if safe_float(v) is not None
             }
             self.marge_disponible_depuis = safe_float(data.get("marge_disponible_depuis"))
+            self.max_temp_depassement_depuis = {
+                k: float(v)
+                for k, v in (data.get("max_temp_depassement_depuis") or {}).items()
+                if safe_float(v) is not None
+            }
             if self.radiateurs_delestes:
                 _LOGGER.warning(
                     "État persistant restauré : %d radiateur(s) délesté(s).",
@@ -180,6 +190,7 @@ class PowerLoadSheddingManager:
                 "radiateurs_delestes": dict(self.radiateurs_delestes),
                 "derniere_commande": dict(self.derniere_commande),
                 "marge_disponible_depuis": self.marge_disponible_depuis,
+                "max_temp_depassement_depuis": dict(self.max_temp_depassement_depuis),
             }
         )
         self._last_snapshot = snap
@@ -280,12 +291,43 @@ class PowerLoadSheddingManager:
 
     async def _async_enforce_max_target_temp(self, loads: list[PowerLoad], now: float) -> None:
         if self.max_target_temp is None:
+            self.max_temp_depassement_depuis.clear()
             return
+        delay_sec = max(0.0, self.max_target_temp_delay_min) * 60.0
+        noms_existants = {load.get_name() for load in loads}
+        self.max_temp_depassement_depuis = {
+            k: v for k, v in self.max_temp_depassement_depuis.items() if k in noms_existants
+        }
+
         for load in loads:
-            await load.async_enforce_max_target_temp(
+            name = load.get_name()
+            if (
+                load.is_switch
+                or not load.available
+                or load.monitor_only
+                or load.target_temp is None
+                or load.target_temp <= self.max_target_temp
+            ):
+                self.max_temp_depassement_depuis.pop(name, None)
+                continue
+
+            since = self.max_temp_depassement_depuis.setdefault(name, now)
+            elapsed = max(0.0, now - since)
+            if elapsed < delay_sec:
+                _LOGGER.debug(
+                    "Consigne > %.1f°C pour %s depuis %ds / %ds.",
+                    self.max_target_temp,
+                    name,
+                    int(elapsed),
+                    int(delay_sec),
+                )
+                continue
+
+            if await load.async_enforce_max_target_temp(
                 self.max_target_temp,
                 rate_limit_cb=lambda: self._rate_limit_heatzy(now),
-            )
+            ):
+                self.max_temp_depassement_depuis.pop(name, None)
 
     async def _async_delester(self, loads: list[PowerLoad], limite_kw: float, now: float) -> None:
         conso = calculer_conso_actuelle(loads)

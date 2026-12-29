@@ -17,6 +17,7 @@ CONF_COOLDOWN_SEC = "cooldown_sec"
 CONF_HEATZY_RATE_LIMIT_SEC = "heatzy_rate_limit_sec"
 CONF_TEMP_GAP_WEIGHT = "temp_gap_weight"
 CONF_MAX_TARGET_TEMP = "max_target_temp"
+CONF_MAX_TARGET_TEMP_DELAY_MIN = "max_target_temp_delay_min"
 
 CONF_DEVICE_NAME = "name"
 CONF_DEVICE_KW = "kw"
@@ -33,6 +34,7 @@ DEFAULT_COOLDOWN_SEC = 300
 DEFAULT_HEATZY_RATE_LIMIT_SEC = 1.5
 DEFAULT_TEMP_GAP_WEIGHT = 0.5
 DEFAULT_MAX_TARGET_TEMP = 22.0
+DEFAULT_MAX_TARGET_TEMP_DELAY_MIN = 30
 
 # États Home Assistant
 STATE_UNKNOWN = "unknown"

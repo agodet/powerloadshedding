@@ -314,7 +314,16 @@ class TestPowerLoadSheddingIntegration(unittest.IsolatedAsyncioTestCase):
             "input_number.max_power",
             max_target_temp=20.0,
         )
+        # t=1000 : dépassement détecté, mais délai par défaut de 30 min non écoulé
         await mgr.async_run(now=1000.0)
+        self.assertEqual(self.hass.services.calls, [])
+
+        # t=2799 (29m59s) : toujours avant 30 min
+        await mgr.async_run(now=2799.0)
+        self.assertEqual(self.hass.services.calls, [])
+
+        # t=2800 (30m) : plafonnement appliqué
+        await mgr.async_run(now=2800.0)
         self.assertEqual(
             self.hass.services.calls,
             [

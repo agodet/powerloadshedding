@@ -24,6 +24,7 @@ from .const import (
     CONF_INTERVAL_SEC,
     CONF_MAX_KW_ENTITY,
     CONF_MAX_TARGET_TEMP,
+    CONF_MAX_TARGET_TEMP_DELAY_MIN,
     CONF_POWER_SUM_ENTITY,
     CONF_RELESTAGE_DELAY_SEC,
     CONF_TEMP_GAP_WEIGHT,
@@ -33,6 +34,7 @@ from .const import (
     DEFAULT_HYSTERESIS_KW,
     DEFAULT_INTERVAL_SEC,
     DEFAULT_MAX_TARGET_TEMP,
+    DEFAULT_MAX_TARGET_TEMP_DELAY_MIN,
     DEFAULT_RELESTAGE_DELAY_SEC,
     DEFAULT_TEMP_GAP_WEIGHT,
     DOMAIN,
@@ -107,6 +109,16 @@ def _build_settings_schema(defaults: dict[str, Any]) -> vol.Schema:
         fields[vol.Optional(CONF_MAX_TARGET_TEMP, default=max_temp_default)] = max_temp_selector
     else:
         fields[vol.Optional(CONF_MAX_TARGET_TEMP)] = max_temp_selector
+    fields[
+        vol.Required(
+            CONF_MAX_TARGET_TEMP_DELAY_MIN,
+            default=defaults.get(
+                CONF_MAX_TARGET_TEMP_DELAY_MIN, DEFAULT_MAX_TARGET_TEMP_DELAY_MIN
+            ),
+        )
+    ] = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=0, max=240, step=1, mode="box", unit_of_measurement="min")
+    )
     return vol.Schema(fields)
 
 
@@ -155,6 +167,9 @@ def _normalize_settings(raw: dict[str, Any]) -> dict[str, Any]:
             float(raw[CONF_MAX_TARGET_TEMP])
             if raw.get(CONF_MAX_TARGET_TEMP) is not None
             else None
+        ),
+        CONF_MAX_TARGET_TEMP_DELAY_MIN: int(
+            raw.get(CONF_MAX_TARGET_TEMP_DELAY_MIN, DEFAULT_MAX_TARGET_TEMP_DELAY_MIN)
         ),
     }
 

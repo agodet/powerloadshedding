@@ -15,7 +15,8 @@
           "cache_state_sec": "Cache optimiste cloud (s)",
           "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
           "temp_gap_weight": "Poids de l'écart de température",
-          "max_target_temp": "Température cible maximale (°C, optionnel)"
+          "max_target_temp": "Température cible maximale (°C, optionnel)",
+          "max_target_temp_delay_min": "Délai avant plafonnement de la consigne (min)"
         }
       }
     },
@@ -49,7 +50,8 @@
           "cache_state_sec": "Cache optimiste cloud (s)",
           "heatzy_rate_limit_sec": "Pause entre appels Heatzy (s)",
           "temp_gap_weight": "Poids de l'écart de température",
-          "max_target_temp": "Température cible maximale (°C, optionnel)"
+          "max_target_temp": "Température cible maximale (°C, optionnel)",
+          "max_target_temp_delay_min": "Délai avant plafonnement de la consigne (min)"
         }
       },
       "add_device": {
